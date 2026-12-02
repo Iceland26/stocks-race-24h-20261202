@@ -1,3 +1,43 @@
+"""Slow trend rotation + TWAP — stocks-race-24h entry.
+
+Core idea
+---------
+Rotate into the assets with the strongest slow trend, and execute
+every entry and exit gradually so trading costs stay low.
+
+At each rebalance the bot scores every symbol by its return over the
+last ``LOOKBACK`` bars. Only symbols whose trend is above the
+``MIN_TREND_BPS`` threshold qualify, and the bot holds the ``TOP_N``
+strongest qualifiers (each capped by ``MAX_WEIGHT_BPS`` of equity).
+Symbols that fall out of the qualifying set are sold.
+
+Execution is TWAP-style: a buy is split into ``BUY_TRANCHES`` tranches
+and a sell into ``SELL_TRANCHES`` tranches, spaced
+``TRANCHE_GAP_BARS`` bars apart, instead of trading the full size at
+once. A queued buy tranche is dropped if its symbol's trend has
+broken by the time the tranche comes due. When a rebalance requires
+sells, the replacement buys wait until the sell tranches have
+finished, so sale proceeds are never assumed to fund a buy in the
+same reply.
+
+Key parameters
+--------------
+- ``LOOKBACK = 240`` — bars used for the trend (240-bar return) score.
+- ``REBALANCE_EVERY = 60`` — bars between rebalances.
+- ``TOP_N = 3`` — maximum number of qualifying symbols held at once.
+- ``MIN_TREND_BPS = 20`` — minimum 240-bar trend, in basis points,
+  a symbol must exceed to qualify.
+- ``BUY_TRANCHES = 5`` — TWAP tranches each buy is split into.
+- ``SELL_TRANCHES = 3`` — TWAP tranches each sell is split into.
+- ``TRANCHE_GAP_BARS = 12`` — bars between successive tranches.
+
+Determinism
+-----------
+Standard library only. The bot reads no clock, uses no randomness
+and makes no network calls; given the same bar sequence it produces
+exactly the same orders.
+"""
+
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 import makefun_bars

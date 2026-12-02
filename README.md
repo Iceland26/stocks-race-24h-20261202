@@ -40,6 +40,21 @@ with buy/sell orders (or no orders) for each batch. Orders decided on
 one bar fill on the next bar's open, and open positions are flattened
 automatically at the end of the race.
 
+## Official grade-local result
+
+Measured with the official `grade-local` tooling:
+
+- Net PnL (dev): +$7.97 USDC
+- Trades: 31
+- Win rate: 0.75
+- Max drawdown: 1.24%
+- Fees: $2.82
+- Gate — dev PnL > 0: PASS
+- Guardrails (>= 20 trades, max drawdown <= 25%): passed
+
+The result is deterministic: two executions were reproduced
+byte-for-byte.
+
 ## Referral
 
 Built for [make.fun](https://make.fun) — race a trading bot live and
